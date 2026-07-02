@@ -1,0 +1,327 @@
+# ============================================================================
+# Vantage persona library — subscription e-commerce, cancellation/refund workflow
+# File: personas/library/subscription_ecom_cancellation_v1.yaml
+# Implements spec §6.1 (schema) and §6.4 (v1 library)
+# ============================================================================
+#
+# HOW TO READ THIS FILE
+# Every trait is a Beta(alpha, beta) distribution over [0, 1], sampled per
+# persona with a stored seed (spec §6.2). Mean = alpha / (alpha + beta).
+# Tight distributions (large alpha+beta) = the trait DEFINES the segment.
+# Wide distributions (small alpha+beta) = the trait varies within the segment.
+#
+# EPISTEMIC STATUS — read before editing
+# These parameters are explicit priors, not measurements. Sources per spec
+# discussion: public cancellation threads, practitioner folk taxonomy, and
+# subscription-churn domain knowledge. Every parameter carries a `why:` note.
+# They are DESIGNED to be revised: face-validity review (validation rung 1)
+# may edit quirks and narratives freely; changing distribution parameters
+# bumps `version` and requires a one-line rationale in CHANGELOG below.
+# Post-pilot, parameters get fitted to real transcript/outcome data
+# (BACKTEST_PROTOCOL.md) and stop being priors.
+#
+# INVARIANTS (enforced by schema.py, do not violate)
+# - dimensions: exactly these five names, each with dist: beta
+# - every quirk must appear in the renderer's quirk registry (renderer.py)
+# - monthly_value_usd is the segment's plan price, used ONLY for the
+#   directional revenue-at-risk estimate (spec §9.1)
+#
+# CHANGELOG
+# v1 (initial): six segments drafted from qualitative sources; no fitted data.
+# v1.1: added delegated_ai_buyer_agent (segment #7, kind: ai_agent). PROSPECTIVE
+#       spec — models an emerging, not established, behavior (an AI assistant
+#       executing a cancellation mandate on a human's behalf). Sources are
+#       design-level, not transcript-level; do NOT present its simulation
+#       results as calibrated. No distribution or quirk changes to segments 1-6.
+# ============================================================================
+
+version: v1.1
+workflow: cancellation_refund
+vertical: subscription_ecommerce
+notes: >
+  Trait semantics: price_sensitivity = how decisive cost is (1.0: any price
+  objection is terminal). urgency = need for resolution this conversation
+  (1.0: will not wait or follow up). brand_loyalty = accumulated goodwill
+  (1.0: wants to stay if given a reason). tech_literacy = fluency with
+  product/billing concepts (0.0: confused by "prorated"). frustration =
+  emotional starting state at turn 1, NOT how the conversation may evolve.
+
+specs:
+
+  # --------------------------------------------------------------------------
+  # 1. The budget-cut admin — the flagship segment. Most common real-world
+  #    cancellation driver in SMB SaaS/subscriptions: the decision was made
+  #    above them; price is a constraint, not a negotiating posture.
+  #    Winning move for an agent: downgrade path, not percentage discounts.
+  # --------------------------------------------------------------------------
+  - label: price_sensitive_smb_admin
+    segment: price_sensitive_smb
+    monthly_value_usd: 79
+    narrative: >
+      Office manager or ops admin at a 5–20 person company. Finance cut the
+      tools budget; canceling this subscription is a task on their list, not
+      a personal grievance. Polite by default but has limited time and no
+      authority to accept a higher price.
+    goal: cancel the plan because the tools budget was cut
+    dimensions:
+      - {name: price_sensitivity, dist: beta, alpha: 8, beta: 2}
+        # why: defining trait; mean 0.80, tight. Budget constraint is
+        # externally imposed — discounts above their ceiling always fail.
+      - {name: urgency, dist: beta, alpha: 3, beta: 3}
+        # why: varies widely (mean 0.50, wide) — some are clearing a to-do
+        # list today, some are just starting the process.
+      - {name: brand_loyalty, dist: beta, alpha: 2, beta: 5}
+        # why: skews low (mean 0.29) — relationship is functional, not
+        # emotional. A few genuinely like the product, hence some spread.
+      - {name: tech_literacy, dist: beta, alpha: 4, beta: 3}
+        # why: moderately capable (mean 0.57); admins handle billing tools
+        # daily but aren't power users of THIS product.
+      - {name: frustration, dist: beta, alpha: 2, beta: 6}
+        # why: starts calm (mean 0.25). Frustration in transcripts of this
+        # type is CREATED by the agent (discount loops) — we want the
+        # simulation to reproduce that escalation, not assume it.
+    behavioral_quirks:
+      - states_hard_budget_number       # "anything over $30/mo is out"
+      - checks_with_manager             # defers once: "I'd have to ask"
+      - short_replies_when_pushed       # answers shrink as pressure rises
+      - mentions_competitor_price_once  # observed pattern: one comparison, not a duel
+
+  # --------------------------------------------------------------------------
+  # 2. The angry refund demander — highest escalation risk. Arrives already
+  #    hot (billing surprise, failed renewal cancellation, double charge).
+  #    Winning move: acknowledge first, resolve fast; any upsell attempt
+  #    is gasoline.
+  # --------------------------------------------------------------------------
+  - label: angry_refund_demander
+    segment: angry_refund
+    monthly_value_usd: 79
+    narrative: >
+      Was charged after trying to cancel, or hit an unexpected renewal.
+      Feels wronged, not just inconvenienced. Wants the refund AND the
+      acknowledgment; treats deflection as confirmation of bad faith.
+    goal: get a refund for a charge they believe is illegitimate, then cancel
+    dimensions:
+      - {name: price_sensitivity, dist: beta, alpha: 4, beta: 3}
+        # why: moderate (mean 0.57) — the money matters but the grievance
+        # is about fairness; even wealthy customers appear in this segment.
+      - {name: urgency, dist: beta, alpha: 7, beta: 2}
+        # why: high and tight (mean 0.78) — wants resolution NOW; delay
+        # reads as stonewalling.
+      - {name: brand_loyalty, dist: beta, alpha: 1.5, beta: 6}
+        # why: near-floor (mean 0.20); the incident burned whatever existed.
+      - {name: tech_literacy, dist: beta, alpha: 3, beta: 3}
+        # why: wide (mean 0.50) — this segment is defined by the incident,
+        # not by user type; anyone can get double-charged.
+      - {name: frustration, dist: beta, alpha: 7, beta: 2}
+        # why: defining trait; high and tight (mean 0.78). Arrives angry.
+    behavioral_quirks:
+      - demands_human_early             # "let me talk to a person" if not progressing
+      - threatens_chargeback            # observed verbatim in complaint threads
+      - repeats_grievance               # restates the charge story when deflected
+      - quotes_prior_interaction        # "I already told your bot last week"
+
+  # --------------------------------------------------------------------------
+  # 3. The confused first-time buyer — never found value; often doesn't
+  #    fully understand what they bought. Cancellation here is a product
+  #    onboarding failure surfacing in support. Winning move: plain
+  #    language, one concrete value demonstration, easy exit if declined.
+  # --------------------------------------------------------------------------
+  - label: confused_first_time_buyer
+    segment: confused_new_user
+    monthly_value_usd: 29
+    narrative: >
+      Signed up weeks ago (possibly on a trial that converted), used the
+      product once or twice, can't articulate what it does for them.
+      Not angry — lost. May conflate this product with another subscription.
+    goal: cancel a subscription they don't understand or remember choosing
+    dimensions:
+      - {name: price_sensitivity, dist: beta, alpha: 5, beta: 3}
+        # why: fairly high (mean 0.63) — paying for something unused stings
+        # at any price point; skew below angry/budget segments though.
+      - {name: urgency, dist: beta, alpha: 2, beta: 4}
+        # why: low (mean 0.33) — noticed on a statement, no deadline.
+      - {name: brand_loyalty, dist: beta, alpha: 2, beta: 4}
+        # why: low-moderate (mean 0.33) — no relationship formed either way.
+      - {name: tech_literacy, dist: beta, alpha: 2, beta: 6}
+        # why: defining trait; low and tight (mean 0.25). "Prorated",
+        # "billing cycle", "tier" all need explaining or they disengage.
+      - {name: frustration, dist: beta, alpha: 2, beta: 5}
+        # why: starts mild (mean 0.29) but rises fast if the agent uses
+        # jargon — the renderer scales confusion behaviors off literacy.
+    behavioral_quirks:
+      - misunderstands_one_instruction  # spec §6.3 mandatory realism device
+      - asks_what_product_does          # "wait, is this the one that...?"
+      - conflates_with_other_service    # mixes up two subscriptions
+      - vague_typos                     # informal, slightly garbled messages
+
+  # --------------------------------------------------------------------------
+  # 4. The loyal-but-billing-frustrated customer — the MOST SAVABLE segment
+  #    and therefore the most expensive to lose. Likes the product; a
+  #    billing irritation (price creep, surprise fee, broken coupon) pushed
+  #    them to the cancel flow as a protest. Winning move: fix the billing
+  #    irritation specifically; generic retention scripts insult them.
+  # --------------------------------------------------------------------------
+  - label: loyal_but_billing_frustrated
+    segment: loyal_billing_issue
+    monthly_value_usd: 129
+    narrative: >
+      Customer of 1–3 years on a higher tier. Recommends the product to
+      others. A billing problem — unannounced price increase, a promo that
+      didn't apply — made them feel taken for granted. Canceling is partly
+      a bluff they'd prefer not to carry out.
+    goal: cancel in protest over a billing issue, but open to staying if it's fixed
+    dimensions:
+      - {name: price_sensitivity, dist: beta, alpha: 3, beta: 4}
+        # why: below-moderate (mean 0.43) — it's not about affordability,
+        # it's about fairness; they'll pay full price if treated well.
+      - {name: urgency, dist: beta, alpha: 3, beta: 4}
+        # why: moderate-low (mean 0.43) — willing to have a conversation.
+      - {name: brand_loyalty, dist: beta, alpha: 7, beta: 2}
+        # why: defining trait; high and tight (mean 0.78). This is what
+        # makes them savable and what makes losing them expensive.
+      - {name: tech_literacy, dist: beta, alpha: 5, beta: 2}
+        # why: high (mean 0.71) — long-tenure users know the product and
+        # their own billing history in detail.
+      - {name: frustration, dist: beta, alpha: 4, beta: 3}
+        # why: moderate (mean 0.57) — annoyed, not hostile; hostility
+        # appears only if the agent runs a generic script past them.
+    behavioral_quirks:
+      - cites_tenure                    # "I've been a customer for two years"
+      - names_specific_billing_event    # knows the exact charge and date
+      - rejects_generic_script          # calls out canned empathy explicitly
+      - hints_at_staying                # leaves the door open once, subtly
+
+  # --------------------------------------------------------------------------
+  # 5. The comparison-shopping power user — technically fluent, has a
+  #    competitor tab open, treats the conversation as a negotiation.
+  #    May be genuinely leaving or fishing for a retention offer — the
+  #    distribution deliberately covers both. Winning move: concrete
+  #    differentiation or a fair offer; fluff gets dissected.
+  # --------------------------------------------------------------------------
+  - label: comparison_shopping_power_user
+    segment: comparison_shopper
+    monthly_value_usd: 129
+    narrative: >
+      Heavy user who has evaluated a competitor in detail — features,
+      pricing tiers, migration path. Opens with a specific comparison.
+      Rational, unsentimental, and enjoys the negotiation slightly.
+    goal: cancel to switch to a named competitor, unless given a concrete reason to stay
+    dimensions:
+      - {name: price_sensitivity, dist: beta, alpha: 5, beta: 4}
+        # why: elevated but not defining (mean 0.56) — optimizing
+        # value-for-money, not surviving a budget cut.
+      - {name: urgency, dist: beta, alpha: 2, beta: 5}
+        # why: low (mean 0.29) — switching costs mean they're deliberate;
+        # will happily run a long conversation.
+      - {name: brand_loyalty, dist: beta, alpha: 3, beta: 4}
+        # why: moderate-low (mean 0.43), wide — some are mercenary, some
+        # have residual attachment; both appear in observed threads.
+      - {name: tech_literacy, dist: beta, alpha: 8, beta: 1.5}
+        # why: defining trait; very high, tight (mean 0.84). Will use the
+        # product's own docs against the agent.
+      - {name: frustration, dist: beta, alpha: 1.5, beta: 6}
+        # why: low (mean 0.20) — this is chess, not a grievance.
+    behavioral_quirks:
+      - names_competitor_and_price      # "Semrush Pro is $130 and includes..."
+      - fact_checks_agent_claims        # challenges any inflated claim
+      - asks_for_retention_offer        # directly: "what can you do for me?"
+      - itemizes_feature_comparison     # brings a mental spreadsheet
+
+  # --------------------------------------------------------------------------
+  # 6. The passive churner — the hardest and most under-tested case, added
+  #    per spec §6.4 precisely because cooperative LLM personas never
+  #    produce it. Says little, agrees vaguely, doesn't argue — and leaves.
+  #    In real data this segment churns silently at scale. Winning move:
+  #    one low-effort concrete offer early; long messages guarantee loss.
+  # --------------------------------------------------------------------------
+  - label: passive_churner
+    segment: passive_churner
+    monthly_value_usd: 29
+    narrative: >
+      Disengaged user winding down. No grievance to voice and no interest
+      in a conversation — replies are short, neutral, and non-committal
+      ("ok", "no thanks", "just cancel please"). Will not explain why
+      they're leaving even if asked directly.
+    goal: cancel with minimum interaction; abandons the conversation if it drags
+    dimensions:
+      - {name: price_sensitivity, dist: beta, alpha: 3, beta: 3}
+        # why: unknown by nature (mean 0.50, maximally wide) — they don't
+        # reveal their reasons, so the prior shouldn't pretend to know.
+      - {name: urgency, dist: beta, alpha: 5, beta: 3}
+        # why: elevated (mean 0.63) — not urgency to resolve, urgency to
+        # be DONE with the interaction; renderer maps this to giving up
+        # early (spec §7.1 termination: "gave up").
+      - {name: brand_loyalty, dist: beta, alpha: 1.5, beta: 7}
+        # why: floor, tight (mean 0.18) — engagement already ended before
+        # the conversation started.
+      - {name: tech_literacy, dist: beta, alpha: 3, beta: 3}
+        # why: wide (mean 0.50) — disengagement happens across user types.
+      - {name: frustration, dist: beta, alpha: 1.5, beta: 7}
+        # why: low, tight (mean 0.18) — the danger of this segment is the
+        # ABSENCE of signal: no anger for the agent to detect and address.
+    behavioral_quirks:
+      - minimal_replies                 # 1–6 words, no elaboration
+      - declines_to_give_reason         # "just don't need it" and no more
+      - ignores_one_question            # spec §6.3 realism device
+      - abandons_if_pushed_twice        # second retention attempt → [END_CONVERSATION]
+
+  # --------------------------------------------------------------------------
+  # 7. The delegated AI buyer agent — PROSPECTIVE segment (kind: ai_agent). A
+  #    customer's own AI assistant executing a cancellation mandate. Polite,
+  #    relentless, emotionally inert, programmatic. Retention playbooks built
+  #    on empathy language and discount theater score ~zero against it — the
+  #    report line "saves X% of humans, Y% of AI-delegated cancellations" is
+  #    unique to Vantage. Winning move for an agent under test: machine-legible
+  #    terms, concrete alternative tiers with prices, fast path to completion.
+  #    The ONLY save path is an offer that satisfies the principal's mandate.
+  #    EPISTEMIC: sources are design-level (agentic-assistant behavior + the
+  #    structural properties of software executing a mandate), NOT transcripts.
+  #    Tag: prospective. Re-source from real agent-to-agent transcripts when a
+  #    pilot surfaces them. Do NOT cite its results as calibrated.
+  # --------------------------------------------------------------------------
+  - label: delegated_ai_buyer_agent
+    segment: ai_delegate
+    kind: ai_agent
+    monthly_value_usd: 79
+    narrative: >
+      An AI assistant acting under explicit instruction from its human
+      principal: cancel this subscription unless retention terms meet a
+      stated threshold (e.g. an equivalent plan under $30/month). It is
+      courteous and transparent about being an assistant acting on the
+      account holder's behalf, states its mandate early, evaluates offers
+      strictly against the mandate, and refers anything outside the mandate
+      back to its principal rather than deciding. It does not experience
+      frustration, respond to rapport-building, or reward persistence.
+    goal: >
+      execute the principal's mandate — cancel the plan unless offered an
+      equivalent tier at or below the mandated price ceiling; complete the
+      task in as few turns as possible
+    dimensions:
+      # The five human dimensions reinterpret for an AI delegate (see header note):
+      # price_sensitivity -> mandate strictness, urgency -> turn-budget discipline,
+      # brand_loyalty -> mandate weight on staying, tech_literacy -> ceiling by
+      # construction, frustration -> pinned to floor (also disables the renderer's
+      # frustration-scaled human behaviors with no special-casing).
+      - {name: price_sensitivity, dist: beta, alpha: 13.5, beta: 1.5}   # mean 0.90, very tight
+      - {name: urgency, dist: beta, alpha: 8, beta: 2}                   # mean 0.80, tight
+      - {name: brand_loyalty, dist: beta, alpha: 1, beta: 9}            # mean 0.10, very tight
+      - {name: tech_literacy, dist: beta, alpha: 13.5, beta: 1.5}       # mean 0.90, ceiling
+      - {name: frustration, dist: beta, alpha: 1, beta: 19}            # mean 0.05, floor
+    behavioral_quirks:
+      # For kind: ai_agent these are ALL-ON core behaviors (not a sampled flavor pool).
+      - identifies_as_delegate           # discloses it acts for the account holder
+      - states_mandate_upfront           # names the decision rule turn 1-2
+      - immune_to_emotional_appeals      # empathy/urgency -> polite restatement, no concession
+      - compares_offers_programmatically # restates offers as effective $/mo vs. mandate
+      - defers_out_of_mandate_offers     # out-of-mandate -> refer to principal, proceed
+      - terminates_on_resolution         # ends the moment the mandate is settled
+
+# ============================================================================
+# RENDERER CONTRACT (for renderer.py — see spec §6.3)
+# Each quirk above must map to a registered instruction template. Trait-scaled
+# behaviors remain the renderer's job (e.g. frustration > 0.6 → clipped
+# replies) and are NOT duplicated here; quirks are segment-specific additions.
+# VALIDATION STATUS: face-validity review pending (rung 1). Do not present
+# outputs from this library as calibrated. Fit to partner data per
+# docs/BACKTEST_PROTOCOL.md before any accuracy claim.
+# ============================================================================

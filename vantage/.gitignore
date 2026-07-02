@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local DB + secrets + run artifacts
+*.db
+.env
+logs/
+exports/
+test-results/
+
+# Node / frontend
+node_modules/
+dist/

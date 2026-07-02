@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantage — System Architecture</title>
+<style>
+  :root {
+    --bg: #faf9f5; --card: #ffffff; --text: #1a1a17; --text-2: #5f5e5a;
+    --border: #d3d1c7; --border-strong: #b4b2a9;
+    --purple-fill:#EEEDFE; --purple-stroke:#534AB7; --purple-title:#3C3489; --purple-sub:#534AB7;
+    --teal-fill:#E1F5EE;   --teal-stroke:#0F6E56;   --teal-title:#085041;   --teal-sub:#0F6E56;
+    --coral-fill:#FAECE7;  --coral-stroke:#993C1D;  --coral-title:#712B13;  --coral-sub:#993C1D;
+    --gray-fill:#F1EFE8;   --gray-stroke:#5F5E5A;   --gray-title:#444441;   --gray-sub:#5F5E5A;
+    --arrow:#73726c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#1a1a17; --card:#242420; --text:#e8e6dc; --text-2:#9c9a92;
+      --border:#444441; --border-strong:#5f5e5a;
+      --purple-fill:#3C3489; --purple-stroke:#AFA9EC; --purple-title:#CECBF6; --purple-sub:#AFA9EC;
+      --teal-fill:#085041;   --teal-stroke:#5DCAA5;   --teal-title:#9FE1CB;   --teal-sub:#5DCAA5;
+      --coral-fill:#712B13;  --coral-stroke:#F0997B;  --coral-title:#F5C4B3;  --coral-sub:#F0997B;
+      --gray-fill:#2C2C2A;   --gray-stroke:#B4B2A9;   --gray-title:#D3D1C7;   --gray-sub:#B4B2A9;
+      --arrow:#9c9a92;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65; font-size: 16px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px 64px; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; }
+  .subtitle { color: var(--text-2); font-size: 15px; margin: 0 0 6px; }
+  .meta { color: var(--text-2); font-size: 13px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 28px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 32px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: inherit; }
+  .th { font-size: 14px; font-weight: 500; fill: var(--text); }
+  .ts { font-size: 12px; font-weight: 400; fill: var(--text-2); }
+  .arr { stroke: var(--arrow); stroke-width: 1.5; fill: none; }
+  .leader { stroke: var(--arrow); stroke-width: 0.75; stroke-dasharray: 3 3; fill: none; }
+  .cp rect { fill: var(--purple-fill); stroke: var(--purple-stroke); }
+  .cp .th { fill: var(--purple-title); } .cp .ts { fill: var(--purple-sub); }
+  .ct rect { fill: var(--teal-fill); stroke: var(--teal-stroke); }
+  .ct .th { fill: var(--teal-title); } .ct .ts { fill: var(--teal-sub); }
+  .cc rect { fill: var(--coral-fill); stroke: var(--coral-stroke); }
+  .cc .th { fill: var(--coral-title); } .cc .ts { fill: var(--coral-sub); }
+  .cg rect { fill: var(--gray-fill); stroke: var(--gray-stroke); }
+  .cg .th { fill: var(--gray-title); } .cg .ts { fill: var(--gray-sub); }
+  h2 { font-size: 18px; font-weight: 600; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  .spec { color: var(--text-2); font-size: 14px; border-top: 1px solid var(--border); padding-top: 16px; margin-top: 28px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+  @media print {
+    body { background: #fff; } .wrap { padding: 0; max-width: none; }
+    .card { border-color: #ccc; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Vantage — system architecture</h1>
+  <p class="subtitle">Pre-deployment business-impact simulator for customer-facing AI chat agents</p>
+  <p class="meta">Draft for YC Fall 2026 &middot; one page, three audiences: investors, team, coding agent</p>
+
+  <div class="card">
+  <svg viewBox="0 0 680 600" role="img" aria-labelledby="dt dd">
+    <title id="dt">Vantage complete system architecture</title>
+    <desc id="dd">A web app lets the team launch runs and read reports. Inside the Vantage platform, an API server coordinates a pipeline: the persona engine creates synthetic customers, the simulation runner holds conversations with the customer's AI agent over a webhook, the outcome judge scores every conversation using Claude models, and the report builder turns scores into business results that flow back to the API. A database underneath stores every conversation and score, enabling exact replay.</desc>
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+    <g class="cg">
+      <rect x="90" y="40" width="300" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="240" y="58" text-anchor="middle" dominant-baseline="central">Web app</text>
+      <text class="ts" x="240" y="78" text-anchor="middle" dominant-baseline="central">Launch runs, read reports</text>
+    </g>
+
+    <line x1="240" y1="96" x2="240" y2="136" class="arr" marker-end="url(#arrow)"/>
+
+    <rect x="40" y="140" width="440" height="370" rx="16" fill="none" stroke="var(--border-strong)" stroke-width="0.75" stroke-dasharray="6 4"/>
+    <text class="th" x="60" y="162">Vantage platform</text>
+
+    <g class="cg">
+      <rect x="70" y="176" width="380" height="48" rx="8" stroke-width="0.75"/>
+      <text class="th" x="260" y="192" text-anchor="middle" dominant-baseline="central">API server</text>
+      <text class="ts" x="260" y="210" text-anchor="middle" dominant-baseline="central">Coordinates every run</text>
+    </g>
+
+    <line x1="155" y1="224" x2="155" y2="246" class="arr" marker-end="url(#arrow)"/>
+
+    <g class="cp">
+      <rect x="70" y="250" width="170" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="155" y="268" text-anchor="middle" dominant-baseline="central">Persona engine</text>
+      <text class="ts" x="155" y="288" text-anchor="middle" dominant-baseline="central">Synthetic customers</text>
+    </g>
+
+    <line x1="242" y1="278" x2="276" y2="278" class="arr" marker-end="url(#arrow)"/>
+
+    <g class="cp">
+      <rect x="280" y="250" width="170" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="365" y="268" text-anchor="middle" dominant-baseline="central">Simulation runner</text>
+      <text class="ts" x="365" y="288" text-anchor="middle" dominant-baseline="central">Runs conversations</text>
+    </g>
+
+    <line x1="365" y1="306" x2="365" y2="336" class="arr" marker-end="url(#arrow)"/>
+
+    <g class="ct">
+      <rect x="280" y="340" width="170" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="365" y="358" text-anchor="middle" dominant-baseline="central">Outcome judge</text>
+      <text class="ts" x="365" y="378" text-anchor="middle" dominant-baseline="central">Scores every outcome</text>
+    </g>
+
+    <line x1="276" y1="368" x2="246" y2="368" class="arr" marker-end="url(#arrow)"/>
+
+    <g class="ct">
+      <rect x="70" y="340" width="170" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="155" y="358" text-anchor="middle" dominant-baseline="central">Report builder</text>
+      <text class="ts" x="155" y="378" text-anchor="middle" dominant-baseline="central">Business results</text>
+    </g>
+
+    <path d="M70 368 L55 368 L55 200 L66 200" class="arr" marker-end="url(#arrow)"/>
+
+    <line class="leader" x1="155" y1="396" x2="155" y2="426"/>
+    <line class="leader" x1="365" y1="396" x2="365" y2="426"/>
+
+    <g class="cg">
+      <rect x="70" y="430" width="380" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="260" y="448" text-anchor="middle" dominant-baseline="central">Database</text>
+      <text class="ts" x="260" y="468" text-anchor="middle" dominant-baseline="central">Stores every conversation + score</text>
+    </g>
+
+    <g class="cc">
+      <rect x="510" y="250" width="140" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="580" y="268" text-anchor="middle" dominant-baseline="central">Your AI agent</text>
+      <text class="ts" x="580" y="288" text-anchor="middle" dominant-baseline="central">Under test</text>
+    </g>
+
+    <line x1="452" y1="266" x2="506" y2="266" class="arr" marker-end="url(#arrow)"/>
+    <line x1="508" y1="290" x2="456" y2="290" class="arr" marker-end="url(#arrow)"/>
+
+    <g class="cg">
+      <rect x="510" y="340" width="140" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="580" y="358" text-anchor="middle" dominant-baseline="central">AI models</text>
+      <text class="ts" x="580" y="378" text-anchor="middle" dominant-baseline="central">Haiku + Sonnet</text>
+    </g>
+
+    <line x1="452" y1="368" x2="506" y2="368" class="arr" marker-end="url(#arrow)"/>
+
+    <g class="cp"><rect x="70" y="540" width="12" height="12" rx="3" stroke-width="0.75"/></g>
+    <text class="ts" x="90" y="546" dominant-baseline="central">Simulate</text>
+    <g class="ct"><rect x="180" y="540" width="12" height="12" rx="3" stroke-width="0.75"/></g>
+    <text class="ts" x="200" y="546" dominant-baseline="central">Analyze</text>
+    <g class="cc"><rect x="290" y="540" width="12" height="12" rx="3" stroke-width="0.75"/></g>
+    <text class="ts" x="310" y="546" dominant-baseline="central">Customer's system</text>
+    <g class="cg"><rect x="450" y="540" width="12" height="12" rx="3" stroke-width="0.75"/></g>
+    <text class="ts" x="470" y="546" dominant-baseline="central">Infrastructure</text>
+  </svg>
+  </div>
+
+  <h2>How it works in one paragraph</h2>
+  <p>Vantage invents hundreds of realistic synthetic customers (purple), has each of them hold a full conversation with the customer's real AI agent (coral — outside our system, connected by nothing more than a web address), scores what happened in business terms (teal), and rolls everything up into a one-page report: predicted save rate by customer segment, the exact turn where each segment is lost, and revenue at risk. Run it before a change ships and after, against the same customers, and the report shows the measured difference.</p>
+
+  <h2>For investors</h2>
+  <p>The story is the U-shaped pipeline inside the dashed box. The intelligence is rented from commodity AI models (bottom right) — the defensible asset is not any single box, but what accumulates in the database: calibrated persona definitions per vertical and a versioned scoring rubric proven consistent against hand-labeled conversations. The report a VP of CX reads in ninety seconds is the product; everything else exists to make its numbers trustworthy and repeatable.</p>
+  <p><em>Expansion optionality (not the plan):</em> as customers increasingly delegate account tasks to their own AI agents, the same simulator tests agent-to-agent performance — a synthetic buyer-agent is a persona spec, not a new platform. A first prospective segment already ships (a delegated AI buyer-agent that empathy scripts score near zero against), and the report separates human vs. AI-delegated outcomes. Today we simulate your human customers; the customers of tomorrow include their AI agents, and the same layer simulates both sides of that conversation. Framed as optionality the architecture genuinely supports — not a forecast.</p>
+
+  <h2>For the team</h2>
+  <p>The two gray horizontal bars are the operational spine. The API server locks in determinism at queue time — persona seeds, library versions, and run configuration are frozen before the first model call, and the agent endpoint is ping-validated so misconfiguration fails in seconds, not dollars. The database is why nothing is fragile: every conversation and score persists as it happens, so a crashed run resumes from exactly where it stopped, any run can be replayed bit-for-bit, and before/after comparisons use identical customers by construction. The dashed lines mean "everything persists" — no state lives only in memory. Comparisons across different persona-set or rubric versions are refused outright rather than warned about.</p>
+
+  <h2>For the coding agent</h2>
+  <p>This diagram is the top-level map of the technical spec. Each box resolves to a numbered section: persona engine &sect;6, simulation runner &sect;7 (the coral connection is the <code>AgentAdapter</code> webhook protocol, &sect;7.2), outcome judge &sect;8 (including the consistency check, &sect;8.3), report builder &sect;9, database schema and invariants &sect;5, orchestration and cost caps &sect;7.3. The left-edge return path from report builder to API is the report-ready event delivered to the web app over server-sent events.</p>
+
+  <p class="spec">Stack: FastAPI &middot; LangGraph &middot; Claude Haiku (personas) / Sonnet (judge) &middot; Supabase Postgres &middot; React. Scope: chat agents; voice is roadmap (prosody-aware judging of historical calls first — no synthetic audio required). This page prints cleanly to one or two pages via the browser's print dialog.</p>
+</div>
+</body>
+</html>

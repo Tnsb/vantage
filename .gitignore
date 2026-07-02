@@ -1,0 +1,28 @@
+# ── Secrets — NEVER commit ──────────────────────────────────────────────────
+.env
+**/.env
+*.env
+!*.env.example        # keep the committed templates
+
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+.venv/
+**/.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Local data & run artifacts ──────────────────────────────────────────────
+*.db
+logs/            # per-run JSONL logs
+exports/         # exported run reports (JSON + Markdown)
+test-results/    # pytest JUnit XML
+
+# ── Node / frontend ─────────────────────────────────────────────────────────
+node_modules/
+dist/
+
+# ── OS cruft ────────────────────────────────────────────────────────────────
+.DS_Store

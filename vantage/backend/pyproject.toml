@@ -1,0 +1,50 @@
+[project]
+name = "vantage"
+version = "0.1.0"
+description = "Pre-deployment business-impact simulator for customer-facing AI chat agents (MVP v0.1)"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=0.40",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "sqlalchemy>=2.0",
+    "aiosqlite>=0.20",       # default dev DB (see ADR-0005)
+    "asyncpg>=0.29",         # Supabase Postgres in prod
+    "greenlet>=3.0",         # required by SQLAlchemy async
+    "numpy>=1.26",           # Beta sampling (personas)
+    "pyyaml>=6.0",           # persona library files
+    "httpx>=0.27",           # webhook adapter
+    "sse-starlette>=2.1",    # run-progress SSE
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "respx>=0.21",           # HTTP mocking for webhook adapter tests
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+warn_unused_ignores = true
+# strict on the modules that carry the product's correctness (§4)
+[[tool.mypy.overrides]]
+module = ["vantage.personas.*", "vantage.judge.*", "vantage.reports.*"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

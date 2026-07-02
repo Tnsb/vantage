@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Typecheck (strict on personas/judge/reports)
+        run: mypy vantage
+      - name: Unit + integration tests (network-free; LLM mocked)
+        run: pytest -q --junitxml=test-results/junit.xml
+      - name: Upload test report
+        if: ${{ always() }}     # publish the report even when tests fail
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-test-results
+          path: backend/test-results/junit.xml
+    # Nightly golden-judge accuracy + judge consistency benchmark run separately (§8.3, §10)
+    # and log failures rather than blocking PRs in v1 (ADR-0003).

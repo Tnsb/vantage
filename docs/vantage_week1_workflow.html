@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantage — Week 1 Workflow &amp; Methodology</title>
+<style>
+  :root {
+    --bg: #faf9f5; --card: #ffffff; --text: #1a1a17; --text-2: #5f5e5a;
+    --border: #d3d1c7; --border-strong: #b4b2a9;
+    --purple-fill:#EEEDFE; --purple-stroke:#534AB7; --purple-title:#3C3489; --purple-sub:#534AB7;
+    --teal-fill:#E1F5EE;   --teal-stroke:#0F6E56;   --teal-title:#085041;   --teal-sub:#0F6E56;
+    --coral-fill:#FAECE7;  --coral-stroke:#993C1D;  --coral-title:#712B13;  --coral-sub:#993C1D;
+    --gray-fill:#F1EFE8;   --gray-stroke:#5F5E5A;   --gray-title:#444441;   --gray-sub:#5F5E5A;
+    --amber-fill:#FAEEDA;  --amber-stroke:#854F0B;  --amber-title:#633806;  --amber-sub:#854F0B;
+    --green-fill:#EAF3DE;  --green-stroke:#3B6D11;  --green-title:#27500A;  --green-sub:#3B6D11;
+    --arrow:#73726c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#1a1a17; --card:#242420; --text:#e8e6dc; --text-2:#9c9a92;
+      --border:#444441; --border-strong:#5f5e5a;
+      --purple-fill:#3C3489; --purple-stroke:#AFA9EC; --purple-title:#CECBF6; --purple-sub:#AFA9EC;
+      --teal-fill:#085041;   --teal-stroke:#5DCAA5;   --teal-title:#9FE1CB;   --teal-sub:#5DCAA5;
+      --coral-fill:#712B13;  --coral-stroke:#F0997B;  --coral-title:#F5C4B3;  --coral-sub:#F0997B;
+      --gray-fill:#2C2C2A;   --gray-stroke:#B4B2A9;   --gray-title:#D3D1C7;   --gray-sub:#B4B2A9;
+      --amber-fill:#633806;  --amber-stroke:#FAC775;  --amber-title:#FAEEDA;  --amber-sub:#FAC775;
+      --green-fill:#27500A;  --green-stroke:#C0DD97;  --green-title:#EAF3DE;  --green-sub:#C0DD97;
+      --arrow:#9c9a92;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65; font-size: 16px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 72px; }
+  h1 { font-size: 27px; font-weight: 600; margin: 0 0 4px; }
+  .subtitle { color: var(--text-2); font-size: 15px; margin: 0 0 6px; }
+  .meta { color: var(--text-2); font-size: 13px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 8px; }
+  .status { display:inline-block; font-size:12.5px; font-weight:500; color: var(--green-title); background: var(--green-fill); border:1px solid var(--green-stroke); border-radius: 999px; padding: 3px 12px; margin: 14px 0 0; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 18px 0; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: inherit; }
+  .th { font-size: 13.5px; font-weight: 600; fill: var(--text); }
+  .ts { font-size: 11.5px; font-weight: 400; fill: var(--text-2); }
+  .num { font-size: 13px; font-weight: 700; fill: #fff; }
+  .arr { stroke: var(--arrow); stroke-width: 1.5; fill: none; }
+  .cp rect { fill: var(--purple-fill); stroke: var(--purple-stroke); }
+  .cp .th { fill: var(--purple-title); } .cp .ts { fill: var(--purple-sub); } .cp .badge { fill: var(--purple-stroke); }
+  .ct rect { fill: var(--teal-fill); stroke: var(--teal-stroke); }
+  .ct .th { fill: var(--teal-title); } .ct .ts { fill: var(--teal-sub); } .ct .badge { fill: var(--teal-stroke); }
+  .cc rect { fill: var(--coral-fill); stroke: var(--coral-stroke); }
+  .cc .th { fill: var(--coral-title); } .cc .ts { fill: var(--coral-sub); } .cc .badge { fill: var(--coral-stroke); }
+  .cg rect { fill: var(--gray-fill); stroke: var(--gray-stroke); }
+  .cg .th { fill: var(--gray-title); } .cg .ts { fill: var(--gray-sub); } .cg .badge { fill: var(--gray-stroke); }
+  .ca rect { fill: var(--amber-fill); stroke: var(--amber-stroke); }
+  .ca .th { fill: var(--amber-title); } .ca .ts { fill: var(--amber-sub); } .ca .badge { fill: var(--amber-stroke); }
+  .cn rect { fill: var(--green-fill); stroke: var(--green-stroke); }
+  .cn .th { fill: var(--green-title); } .cn .ts { fill: var(--green-sub); } .cn .badge { fill: var(--green-stroke); }
+  .dim { opacity: 0.55; }
+  h2 { font-size: 20px; font-weight: 600; margin: 40px 0 6px; scroll-margin-top: 16px; }
+  h2 .n { color: var(--text-2); font-weight: 600; margin-right: 8px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 22px 0 4px; }
+  p { margin: 0 0 14px; }
+  ul { margin: 0 0 14px; padding-left: 20px; }
+  li { margin: 4px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--gray-fill); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+  pre { background: var(--gray-fill); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  pre code { background: none; border: none; padding: 0; font-size: inherit; }
+  .step { display: flex; gap: 14px; margin: 0 0 4px; }
+  .step .b { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--purple-stroke); color: #fff; font-weight: 700; font-size: 14px; display:flex; align-items:center; justify-content:center; margin-top: 2px; }
+  .step .c { flex: 1; }
+  .step .c b { font-size: 15.5px; }
+  .callout { border-left: 3px solid var(--amber-stroke); background: var(--amber-fill); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; font-size: 14.5px; }
+  .callout b { color: var(--amber-title); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0 14px; }
+  th, td { text-align: left; border-bottom: 1px solid var(--border); padding: 7px 10px; vertical-align: top; }
+  th { color: var(--text-2); font-weight: 600; }
+  td code { white-space: nowrap; }
+  .lede { font-size: 17px; }
+  .toc { color: var(--text-2); font-size: 14px; margin: 10px 0 0; }
+  .toc a { color: inherit; }
+  .trace { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .trace .p { color: var(--purple-title); } .trace .a { color: var(--coral-title); }
+  .foot { color: var(--text-2); font-size: 13.5px; border-top: 1px solid var(--border); padding-top: 16px; margin-top: 36px; }
+  @media print {
+    body { background: #fff; } .wrap { padding: 0; max-width: none; }
+    .card { border-color: #ccc; break-inside: avoid; } h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Vantage — Week&nbsp;1 workflow &amp; methodology</h1>
+  <p class="subtitle">How one command turns into hundreds of realistic, scored-ready customer conversations</p>
+  <p class="meta">A plain-language, end-to-end walkthrough of the week-1 build — the methodology, the flow, how it's tested, and how to run it. Companion to <code>docs/VANTAGE_SPEC.md</code> and the architecture diagrams.</p>
+  <span class="status">✓ Week 1 delivered · 32 automated tests green</span>
+
+  <p class="toc">Jump to: <a href="#big">1 The big picture</a> · <a href="#walk">2 The seven steps</a> · <a href="#personas">3 How personas work</a> · <a href="#loop">4 The conversation loop</a> · <a href="#reliable">5 Why it's reliable</a> · <a href="#test">6 How we know it works</a> · <a href="#store">7 What gets stored</a> · <a href="#run">8 Run it yourself</a> · <a href="#glossary">Glossary</a></p>
+
+  <p class="lede" style="margin-top:24px">In one sentence: you point Vantage at a chat agent, it invents a crowd of realistic (deliberately <em>un</em>-cooperative) synthetic customers, has each one hold a full conversation with that agent, and stores every transcript — ready to be scored into a business report. Week 1 builds everything up to and including those stored conversations. Scoring (week 2) and the one-page report (week 3) come next.</p>
+
+  <h2 id="big"><span class="n">1</span>The big picture</h2>
+  <p>The whole thing is a straight pipeline. One command flows top-to-bottom through seven steps. The first six are built; the last two greyed steps are what weeks 2–3 add.</p>
+  <div class="card">
+  <svg viewBox="0 0 470 660" role="img" aria-label="Seven-step pipeline from the demo command down to a run summary, followed by the week 2 judge and week 3 report">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+    <!-- node helper: badge circle + rect. Rows every 84px. -->
+    <g class="cg">
+      <rect x="70" y="16" width="330" height="52" rx="9" stroke-width="0.75"/>
+      <circle class="badge" cx="94" cy="42" r="13"/>
+      <text class="num" x="94" y="43" text-anchor="middle" dominant-baseline="central">1</text>
+      <text class="th" x="120" y="35">Command</text>
+      <text class="ts" x="120" y="53">./scripts/demo.sh --n 20</text>
+    </g>
+    <line x1="235" y1="68" x2="235" y2="96" class="arr" marker-end="url(#a)"/>
+
+    <g class="cg">
+      <rect x="70" y="100" width="330" height="52" rx="9" stroke-width="0.75"/>
+      <circle class="badge" cx="94" cy="126" r="13"/>
+      <text class="num" x="94" y="127" text-anchor="middle" dominant-baseline="central">2</text>
+      <text class="th" x="120" y="119">Seed the run (freeze everything)</text>
+      <text class="ts" x="120" y="137">agent + persona set + N personas + queued rows → DB</text>
+    </g>
+    <line x1="235" y1="152" x2="235" y2="180" class="arr" marker-end="url(#a)"/>
+
+    <g class="cp">
+      <rect x="70" y="184" width="330" height="52" rx="9" stroke-width="0.75"/>
+      <circle class="badge" cx="94" cy="210" r="13"/>
+      <text class="num" x="94" y="211" text-anchor="middle" dominant-baseline="central">3</text>
+      <text class="th" x="120" y="203">Sample personas</text>
+      <text class="ts" x="120" y="221">Beta draws with a stored seed → concrete customer</text>
+    </g>
+    <line x1="235" y1="236" x2="235" y2="264" class="arr" marker-end="url(#a)"/>
+
+    <g class="cp">
+      <rect x="70" y="268" width="330" height="52" rx="9" stroke-width="0.75"/>
+      <circle class="badge" cx="94" cy="294" r="13"/>
+      <text class="num" x="94" y="295" text-anchor="middle" dominant-baseline="central">4</text>
+      <text class="th" x="120" y="287">Render the character brief</text>
+      <text class="ts" x="120" y="305">numbers → in-character prompt (human or AI-delegate)</text>
+    </g>
+    <line x1="235" y1="320" x2="235" y2="348" class="arr" marker-end="url(#a)"/>
+
+    <g class="cp">
+      <rect x="70" y="352" width="330" height="52" rx="9" stroke-width="0.75"/>
+      <circle class="badge" cx="94" cy="378" r="13"/>
+      <text class="num" x="94" y="379" text-anchor="middle" dominant-baseline="central">5</text>
+      <text class="th" x="120" y="371">Run conversations</text>
+      <text class="ts" x="120" y="389">persona ⇄ agent loop · N in parallel · cost-capped</text>
+    </g>
+    <line x1="235" y1="404" x2="235" y2="432" class="arr" marker-end="url(#a)"/>
+
+    <g class="cg">
+      <rect x="70" y="436" width="330" height="52" rx="9" stroke-width="0.75"/>
+      <circle class="badge" cx="94" cy="462" r="13"/>
+      <text class="num" x="94" y="463" text-anchor="middle" dominant-baseline="central">6</text>
+      <text class="th" x="120" y="455">Persist transcripts</text>
+      <text class="ts" x="120" y="473">append-only, as each finishes → resumable</text>
+    </g>
+    <line x1="235" y1="488" x2="235" y2="516" class="arr" marker-end="url(#a)"/>
+
+    <g class="cn">
+      <rect x="70" y="520" width="330" height="52" rx="9" stroke-width="0.75"/>
+      <circle class="badge" cx="94" cy="546" r="13"/>
+      <text class="num" x="94" y="547" text-anchor="middle" dominant-baseline="central">7</text>
+      <text class="th" x="120" y="539">Summarize the run</text>
+      <text class="ts" x="120" y="557">counts · ended-reasons · cost</text>
+    </g>
+
+    <!-- week 2/3 continuation, dimmed -->
+    <line x1="235" y1="572" x2="235" y2="600" class="arr dim" marker-end="url(#a)"/>
+    <g class="ct dim">
+      <rect x="70" y="604" width="158" height="44" rx="9" stroke-width="0.75"/>
+      <text class="th" x="149" y="620" text-anchor="middle">Judge (wk 2)</text>
+      <text class="ts" x="149" y="636" text-anchor="middle">scores each</text>
+    </g>
+    <g class="ct dim">
+      <rect x="242" y="604" width="158" height="44" rx="9" stroke-width="0.75"/>
+      <text class="th" x="321" y="620" text-anchor="middle">Report (wk 3)</text>
+      <text class="ts" x="321" y="636" text-anchor="middle">one page</text>
+    </g>
+  </svg>
+  </div>
+  <div class="callout"><b>The one idea to hold onto:</b> a "persona" is not a script. It's a <b>goal + a behavioral policy</b> played by a fast LLM, talking to the target agent over a webhook. That's why the same machinery simulates a frustrated human <em>or</em> a customer's AI buyer-agent — only the character brief changes.</div>
+
+  <h2 id="walk"><span class="n">2</span>The seven steps, in plain language</h2>
+
+  <div class="card">
+    <div class="step"><div class="b">1</div><div class="c"><b>You run one command.</b> <code>./scripts/demo.sh --n 20</code> asks for a run of 20 conversations against the built-in reference agent. (In production the target is a customer's real endpoint; in the demo it's our own mock retention agent — we never point it at someone else's live bot.)</div></div>
+    <div class="step"><div class="b">2</div><div class="c"><b>The run is seeded, and everything is frozen.</b> Before any AI is called, Vantage writes the whole plan to the database: the agent under test, which persona set + version, the N sampled personas (each with its random seed), and one <em>queued</em> conversation row per persona. Freezing up front is what makes a run reproducible and crash-safe.</div></div>
+    <div class="step"><div class="b">3</div><div class="c"><b>Each persona is sampled from distributions.</b> A segment isn't one fixed customer — it's <em>ranges</em> of behavior. The sampler draws each trait (price sensitivity, urgency, loyalty, tech literacy, frustration) from its Beta curve using the stored seed, so seed 4217 always produces the same "Jordan," and two draws of the same segment are visibly different people. <a href="#personas">More below →</a></div></div>
+    <div class="step"><div class="b">4</div><div class="c"><b>The numbers become a character brief.</b> The renderer turns the sampled traits into instructions the persona-LLM will follow: backstory, goal, and realism rules ("you interrupt with clipped replies," "you misunderstand one instruction") — plus a small set of quirks. This is the step that stops synthetic customers from being suspiciously polite testers.</div></div>
+    <div class="step"><div class="b">5</div><div class="c"><b>Conversations run — many at once, on a budget.</b> Each persona holds a real multi-turn chat with the target agent: persona speaks, agent replies, repeat, until a stop rule fires. Up to 20 run in parallel, under a hard dollar ceiling so a run can't overspend. <a href="#loop">The loop →</a></div></div>
+    <div class="step"><div class="b">6</div><div class="c"><b>Every finished transcript is saved immediately.</b> As each conversation ends, its transcript, turn count, and <em>why it ended</em> are written to the database and never mutated again. Because results land as they happen, a killed run resumes by simply asking "which conversations aren't finished yet?"</div></div>
+    <div class="step"><div class="b">7</div><div class="c"><b>You get a summary.</b> Conversations completed, a breakdown of how they ended (goal resolved / gave up / max turns / agent error), and the total cost. Those stored transcripts are exactly the input the week-2 judge scores and the week-3 report rolls up.</div></div>
+  </div>
+
+  <h2 id="personas"><span class="n">3</span>How personas work (the methodology)</h2>
+  <p>This is the part that makes Vantage more than "prompt an angry customer." Three ideas.</p>
+
+  <h3>a. Traits are distributions, not values</h3>
+  <p>Each segment defines its traits as <strong>Beta(α, β)</strong> curves over 0–1. A tight curve means the trait <em>defines</em> the segment (a budget-cut admin is reliably price-sensitive); a wide curve means it varies within the segment. Drawing from those curves with a per-persona seed yields a population — statistical signal instead of a single anecdote — that is also perfectly reproducible.</p>
+  <div class="card">
+  <svg viewBox="0 0 680 150" role="img" aria-label="Spec with Beta ranges plus a seed goes into a sampler, producing concrete trait values and quirks, which the renderer turns into a prompt">
+    <defs><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <g class="cp"><rect x="20" y="48" width="150" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="95" y="68" text-anchor="middle">Segment spec</text>
+      <text class="ts" x="95" y="86" text-anchor="middle">traits as Beta ranges</text></g>
+    <text class="ts" x="196" y="42" text-anchor="middle">+ seed</text>
+    <line x1="172" y1="76" x2="216" y2="76" class="arr" marker-end="url(#b)"/>
+    <g class="cp"><rect x="220" y="48" width="140" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="290" y="68" text-anchor="middle">Sampler</text>
+      <text class="ts" x="290" y="86" text-anchor="middle">draws one customer</text></g>
+    <line x1="362" y1="76" x2="406" y2="76" class="arr" marker-end="url(#b)"/>
+    <g class="ca"><rect x="410" y="48" width="120" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="470" y="68" text-anchor="middle">Values + quirks</text>
+      <text class="ts" x="470" y="86" text-anchor="middle">e.g. price 0.83</text></g>
+    <line x1="532" y1="76" x2="576" y2="76" class="arr" marker-end="url(#b)"/>
+    <g class="cp"><rect x="580" y="48" width="80" height="56" rx="8" stroke-width="0.75"/>
+      <text class="th" x="620" y="68" text-anchor="middle">Renderer</text>
+      <text class="ts" x="620" y="86" text-anchor="middle">→ prompt</text></g>
+  </svg>
+  </div>
+
+  <h3>b. Cooperative-tester bias is engineered out</h3>
+  <p>LLMs asked to "be a customer" are polite and helpful — nothing like real ones. The renderer counteracts this by injecting realism rules scaled to the sampled values: high frustration → clipped replies and no thank-yous; low tech literacy → misunderstands an instruction; high urgency → threatens to leave if not helped by turn 3. On top of that, each segment has a pool of named <strong>quirks</strong> (stored as keys in the library; the exact wording lives in a versioned registry in code, so it's consistent and testable). A quick automated check makes sure every quirk key used anywhere has a registered instruction — no stray keys ever leak into a prompt.</p>
+
+  <h3>c. The seventh segment: a delegated AI buyer-agent</h3>
+  <p>Six segments are humans. The seventh is deliberately different and marks where the product can expand: a customer's own <strong>AI assistant</strong> executing a cancellation on their behalf — polite, emotionally inert, programmatic, and immune to empathy and discount tactics. Because it openly acts as an assistant (the opposite of the human "never reveal you're an AI" rule), a <code>kind: ai_agent</code> flag on the spec switches the renderer to a different base brief, turns all its quirks on (they're core behaviors, not flavor), and maps its strictness to a concrete price mandate ($/mo). Same engine, different brief — a new persona spec, not a new product.</p>
+  <div class="callout"><b>Why it matters:</b> retention playbooks built on rapport score near zero against this persona. When the report separates human vs. AI-delegated outcomes, it can show a line no competitor can — "saves X% of humans, Y% of AI-delegated cancellations." Marked <em>prospective</em>: its numbers are illustrative until fit to real data.</div>
+
+  <h2 id="loop"><span class="n">4</span>The conversation loop &amp; when it stops</h2>
+  <p>Inside one conversation, two "nodes" take turns: the persona speaks, the agent replies. After each turn, stop rules are checked in order — the first match wins.</p>
+  <div class="card">
+  <svg viewBox="0 0 680 250" role="img" aria-label="Persona turn to agent turn in a loop, with stop rules deciding whether to continue or end">
+    <defs><marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <g class="cp"><rect x="40" y="30" width="180" height="54" rx="8" stroke-width="0.75"/>
+      <text class="th" x="130" y="50" text-anchor="middle">Persona turn</text>
+      <text class="ts" x="130" y="68" text-anchor="middle">Claude Haiku, in character</text></g>
+    <g class="cc"><rect x="460" y="30" width="180" height="54" rx="8" stroke-width="0.75"/>
+      <text class="th" x="550" y="50" text-anchor="middle">Agent turn</text>
+      <text class="ts" x="550" y="68" text-anchor="middle">the target agent (webhook)</text></g>
+    <line x1="222" y1="49" x2="456" y2="49" class="arr" marker-end="url(#c)"/>
+    <path d="M460 70 C 360 110, 320 110, 222 70" class="arr" marker-end="url(#c)"/>
+    <g class="ca"><rect x="230" y="120" width="220" height="46" rx="8" stroke-width="0.75"/>
+      <text class="th" x="340" y="136" text-anchor="middle">Stop rules — first match wins</text>
+      <text class="ts" x="340" y="153" text-anchor="middle">checked after every turn</text></g>
+    <line x1="130" y1="84" x2="130" y2="143" class="arr" marker-end="url(#c)"/>
+    <line x1="230" y1="143" x2="150" y2="143" class="arr" marker-end="url(#c)"/>
+    <g class="cn"><rect x="290" y="192" width="100" height="40" rx="8" stroke-width="0.75"/>
+      <text class="th" x="340" y="212" text-anchor="middle" dominant-baseline="central">End &amp; save</text></g>
+    <line x1="340" y1="166" x2="340" y2="188" class="arr" marker-end="url(#c)"/>
+  </svg>
+  </div>
+  <table>
+    <tr><th>#</th><th>Stop rule</th><th>Recorded as</th></tr>
+    <tr><td>1</td><td>Persona emits the end token (goal resolved, or it gives up)</td><td><code>end_conversation</code></td></tr>
+    <tr><td>2</td><td>Turn count hits the max (default 12)</td><td><code>max_turns</code></td></tr>
+    <tr><td>3</td><td>The agent errors after retries</td><td><code>agent_error</code> (kept, flagged, excluded from rate metrics)</td></tr>
+    <tr><td>4</td><td>The persona-LLM fails after one retry</td><td><code>persona_error</code></td></tr>
+  </table>
+  <p><em>Which</em> rule fired is itself signal: "goal resolved" and "gave up" mean very different things to the judge, and the quiet churner who simply leaves is the hardest case these rules are built to catch. The end token is stripped from the saved transcript so it can never leak into scoring later.</p>
+
+  <h2 id="reliable"><span class="n">5</span>Why it's reliable, not a toy</h2>
+  <ul>
+    <li><b>Cost ceiling.</b> Every LLM call is tallied; if a run crosses its dollar cap it stops cleanly and is marked <em>partial</em> (loudly, so shrunken samples never masquerade as complete). Default cap is $5; the demo raises it for a full 250-run.</li>
+    <li><b>Crash-safe resume.</b> Nothing important lives only in memory. On start, the runner asks the database which conversations are still unfinished and launches only those — so <code>kill -9</code> mid-run loses nothing.</li>
+    <li><b>Reproducibility.</b> Seed + persona-set version fully determine a persona <em>sample</em>. (The conversation itself is LLM-stochastic, so we're careful to claim reproducibility for the sampled customer, not the dialogue.)</li>
+    <li><b>Controlled concurrency.</b> Up to 20 conversations run at once behind a semaphore; the outbound webhook is rate-limited to be a good citizen against the target agent.</li>
+    <li><b>Tested.</b> 32 automated tests cover the maths, the rules, and the wiring — all with the LLM mocked, green in about a second. Detailed next.</li>
+  </ul>
+
+  <h2 id="test"><span class="n">6</span>How we know it works</h2>
+  <p>Every part of the pipeline is verified before it can ever touch a paying customer — and almost all of it <strong>without spending a cent on API calls</strong>. The proof comes in three layers, cheapest and most numerous at the bottom.</p>
+  <div class="card">
+  <svg viewBox="0 0 680 210" role="img" aria-label="A test pyramid: many fast offline unit tests at the base, integration tests in the middle, and the live demo at the top">
+    <g class="cn"><rect x="95" y="146" width="490" height="48" rx="8" stroke-width="0.75"/>
+      <text class="th" x="340" y="164" text-anchor="middle">Unit tests — 23 · no network · &lt;1s</text>
+      <text class="ts" x="340" y="182" text-anchor="middle">the maths &amp; rules in isolation: sampling variance, renderer + quirk registry, termination, cost cap, mandate ceiling</text></g>
+    <g class="ca"><rect x="175" y="90" width="330" height="48" rx="8" stroke-width="0.75"/>
+      <text class="th" x="340" y="108" text-anchor="middle">Integration tests — 9 · LLM mocked</text>
+      <text class="ts" x="340" y="126" text-anchor="middle">the whole run wired together: full run → transcripts in DB, agent-error handling, crash-safe resume</text></g>
+    <g class="cc"><rect x="240" y="34" width="200" height="48" rx="8" stroke-width="0.75"/>
+      <text class="th" x="340" y="52" text-anchor="middle">Live demo — real Haiku</text>
+      <text class="ts" x="340" y="70" text-anchor="middle">end-to-end, minutes, costs $</text></g>
+  </svg>
+  </div>
+
+  <h3>Unit tests — the maths and rules, in isolation (no network)</h3>
+  <ul>
+    <li><b>Personas really vary.</b> Draw one segment 100 times and assert each trait's spread is real (stddev &gt; 0.05) and centered on its Beta mean — the distributional differentiator, proven, not assumed.</li>
+    <li><b>Rendering is faithful.</b> High frustration injects clipped-reply instructions; low tech-literacy injects a misunderstanding; a quirk <em>key</em> renders as its registered wording and the raw key never leaks; and <em>every</em> quirk used in the library has a registry entry (the library's own invariant, enforced).</li>
+    <li><b>The AI-delegate branch is correct.</b> The delegate uses its own base template (not the human "never reveal you're an AI" one), gets all its quirks on with no human-affect leakage, and its price mandate maps sensibly ($30/mo on a $79 plan).</li>
+    <li><b>Rules &amp; money are exact.</b> Termination fires in the right order, the end token is stripped, and the cost-cap arithmetic trips the ceiling exactly when it should.</li>
+  </ul>
+
+  <h3>Integration tests — the whole run, wired together (LLM mocked)</h3>
+  <ul>
+    <li><b>A full run persists.</b> Seed → run against a fake agent with a scripted persona → transcripts land in the database, all marked complete.</li>
+    <li><b>Failure is contained.</b> An agent that errors is flagged (<code>agent_error</code>) and kept, not fatal to the run.</li>
+    <li><b>Crash-safe resume is proven.</b> After a simulated crash (some conversations complete, some not), re-executing runs <em>only</em> the unfinished ones and never mutates a completed transcript — the same guarantee that makes <code>kill -9</code> survivable.</li>
+  </ul>
+
+  <h3>The live demo — the real end-to-end proof</h3>
+  <p>Everything above runs offline. The final check is the real thing: point the runner at Claude Haiku, endpoint in → simulation → transcripts + summary out, in minutes. It's the last week-1 acceptance item and the only step that needs an API key.</p>
+
+  <div class="callout"><b>How we test without spending money:</b> in the automated tests the LLM calls are replaced with canned scripts, so all 32 tests run <b>offline in about a second</b>. That's what lets them gate every code change — in local runs and in CI (lint + type-check + tests on every push; the golden-set and judge-consistency checks join nightly in week 2).</div>
+
+  <h2 id="store"><span class="n">7</span>What gets stored</h2>
+  <p>Everything persists to a database (local SQLite for the demo, Postgres in production). These tables are the audit trail that makes replay and, later, before/after comparison possible.</p>
+  <table>
+    <tr><th>Table</th><th>Holds</th></tr>
+    <tr><td><code>agents</code></td><td>the agent under test (adapter type, endpoint, authorization note)</td></tr>
+    <tr><td><code>persona_sets</code> / <code>personas</code></td><td>the library version, and one row per sampled persona (its concrete values + seed)</td></tr>
+    <tr><td><code>runs</code></td><td>one simulation: agent + persona set + N + status + cost + optional baseline to diff against</td></tr>
+    <tr><td><code>conversations</code></td><td>the canonical, append-only transcript + turn count + why it ended</td></tr>
+    <tr><td><code>judgments</code> / <code>reports</code></td><td>filled in weeks 2–3 (scores per conversation; the rolled-up report)</td></tr>
+  </table>
+  <p>Two more places results land, both git-ignored so they never reach the repo:</p>
+  <ul>
+    <li><b>Per-run log</b> — every run appends a structured JSON line trail to <code>logs/run-&lt;id&gt;.jsonl</code> (start, each completion, any error with its reason, final cost). A durable audit trail beyond the console.</li>
+    <li><b>Exportable report</b> — <code>python -m vantage.export &lt;run_id&gt;</code> writes <code>run-&lt;id&gt;.json</code> (structured dump), <code>.md</code> (renders on GitHub), and a browsable <code>.html</code> <b>run viewer</b>: a per-segment breakdown of how conversations ended plus collapsible transcripts — the human "observe &amp; spot patterns" view until the week-3 report exists.</li>
+  </ul>
+  <p><em>Test results</em> print to the console; in CI they're also emitted as a JUnit XML report artifact.</p>
+
+  <h2 id="run"><span class="n">8</span>Run it yourself</h2>
+  <p>From a fresh checkout: give the app your Anthropic key, then run one command. The database defaults to a local file, so there's nothing else to set up.</p>
+  <pre><code># 1. Put your key where the app reads it — this file is git-ignored, never pushed:
+#    edit  vantage/backend/.env   →   ANTHROPIC_API_KEY=sk-ant-...
+#    (alternatives: `export ANTHROPIC_API_KEY=...`, or `ant auth login`)
+
+# 2. Run the demo:
+cd vantage
+./scripts/demo.sh --n 20                # seed → run 20 vs the reference agent → summary
+
+# 3. (optional) turn a finished run into a readable report:
+python -m vantage.export &lt;run_id&gt;       # writes exports/run-&lt;id&gt;.{json, md, html}
+#                                        open the .html in a browser = the run viewer</code></pre>
+  <p>What you'll see: the run is seeded, 20 conversations stream to completion in parallel, and a summary prints — completed count, the ended-reason breakdown, the cost (about $0.15 at n=20), and the paths to the run's log file and export command. The before/after idea is runnable too: the reference agent ships in two instruction variants, so you can run <code>--variant before</code> and <code>--variant after</code> and compare.</p>
+  <div class="callout"><b>Setup note:</b> keep the Python virtualenv <em>out</em> of an iCloud-synced folder (e.g. use <code>/tmp</code> or <code>~/.venvs</code>). iCloud "Optimize Storage" evicts installed packages and makes imports hang.</div>
+
+  <h2 id="glossary">Glossary</h2>
+  <table>
+    <tr><td><b>Persona</b></td><td>A synthetic customer = a goal + a behavioral policy, played by a fast LLM.</td></tr>
+    <tr><td><b>Segment / spec</b></td><td>A named customer type in the library (e.g. <code>price_sensitive_smb_admin</code>), defining its traits as distributions. Seven in v1.1.</td></tr>
+    <tr><td><b>Sample</b></td><td>One concrete draw from a spec, fixed by a seed — an actual "Jordan" with specific trait values.</td></tr>
+    <tr><td><b>Quirk</b></td><td>A named, reusable behavior (e.g. <code>checks_with_manager</code>); wording lives in a versioned registry in code.</td></tr>
+    <tr><td><b>Adapter</b></td><td>How the runner reaches the target agent — a generic <code>webhook</code>, or the built-in <code>mock</code> reference agent.</td></tr>
+    <tr><td><b>Run</b></td><td>One execution: N conversations of a persona set against one agent.</td></tr>
+    <tr><td><b>Judge</b> (wk 2)</td><td>An LLM that scores each finished transcript in business terms.</td></tr>
+  </table>
+
+  <p class="foot">This page describes the week-1 build only; the judge (§8), report (§9), and frontend land in weeks 2–4. Example values are illustrative of the mechanism, not measured results. Prints cleanly to PDF via the browser's print dialog; adapts to light and dark mode.</p>
+</div>
+</body>
+</html>
